@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Monitoring RIM Operasional</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#e0e5ec;--ac:#1f5fbf;--ok:#1a7f4b;--wa:#a8680f;--er:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1a2029;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2c3542;--ac:#6aa3f5;--ok:#4cc38a;--wa:#e0b252;--er:#f07b6e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1a2029;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2c3542;--ac:#6aa3f5;--ok:#4cc38a;--wa:#e0b252;--er:#f07b6e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+h1{font-size:17px;margin:0}h2{font-size:15px;margin:16px 0 8px}h3{font-size:13px;margin:12px 0 4px}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{padding:0 16px 40px;max-width:1300px;margin:auto}
+button.b,label.b{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 11px;border-radius:7px;cursor:pointer;font:inherit;display:inline-block}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.d{color:var(--er)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:6px 8px;max-width:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}.kpi small{color:var(--mu);display:block}.kpi b{font-size:26px}.kpi span{display:block;color:var(--mu);font-size:12px}
+.kpi.er b{color:var(--er)}.kpi.wa b{color:var(--wa)}.kpi.ok b{color:var(--ok)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{font-size:12px;color:var(--mu);white-space:nowrap}
+.bd{padding:2px 8px;border-radius:99px;font-size:12px;white-space:nowrap;border:1px solid currentColor}.ok{color:var(--ok)}.wa{color:var(--wa)}.er{color:var(--er)}.mu{color:var(--mu)}
+.bar{height:6px;background:var(--bd);border-radius:4px;min-width:60px}.bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+#m{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
+#m>div{background:var(--card);border-radius:12px;padding:16px;width:min(560px,100%)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px}.g .w{grid-column:1/-1}
+#t{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:8px;display:none;z-index:30}
+.hint{background:var(--card);border:1px dashed var(--bd);padding:8px 12px;border-radius:8px;color:var(--mu);margin:8px 0}
+.labels{display:flex;flex-wrap:wrap;gap:10px}
+.lbl{width:var(--w);height:var(--h);border:2px solid #000;background:#fff;color:#000;display:flex;overflow:hidden;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lbl .band{background:var(--c);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;text-transform:uppercase;font-size:12px;letter-spacing:1px}
+.lbl .big{font-weight:800;line-height:1}.lbl .rk{font-weight:600}.lbl .ft{font-size:10px;text-align:center}
+.lbl.v{flex-direction:column}.lbl.v .band{height:1.2cm}.lbl.v .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:.3cm;padding:.2cm}
+.lbl.v .big{writing-mode:vertical-rl;transform:rotate(180deg);font-size:1.5cm}.lbl.v .rk{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.6cm}.lbl.v .ft{padding:.2cm;border-top:1px solid #000}
+.lbl.f .band{width:1.3cm;writing-mode:vertical-rl;transform:rotate(180deg)}.lbl.f .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:.2cm}.lbl.f .big{font-size:1.4cm}.lbl.f .rk{font-size:.5cm}.lbl.f .ft{margin-top:.15cm}
+.rs{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;margin:12px 0}.rs h2{font-size:22px;margin:0 0 6px}
+@page{size:A4;margin:10mm}
+@media print{:root:root:root{--bg:#fff;--card:#fff;--tx:#000;--mu:#333;--bd:#999;color-scheme:light;padding:0}
+header,nav,.np,#m,#t{display:none!important}body{background:#fff}main{padding:0;max-width:none}.rs{border:0;padding:0;break-after:page}.labels{gap:3mm}.tw{border:0}}
+</style></head><body>
+<header><h1>🗂️ Monitoring RIM Operasional</h1>
+<div class="np"><span id="who" class="mu"></span> <button class="b" id="lo" onclick="logout()" hidden>Keluar</button> <label class="b">Impor Excel<input type="file" accept=".xlsx" hidden onchange="imp(this)"></label> <button class="b" onclick="exp()">Ekspor Excel</button></div></header>
+<nav><button data-v="dash">Dashboard</button><button data-v="reg">Register Dokumen</button><button data-v="loan">Peminjaman</button><button data-v="ret">Retensi</button><button data-v="label">Label Ordner</button><button data-v="rak">Daftar Rak</button></nav>
+<div id="lg" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:40;align-items:center;justify-content:center"><div class="kpi" style="width:min(340px,92%);padding:20px"><h2 style="margin:0 0 10px">Masuk Monitoring RIM</h2><div class="g" style="grid-template-columns:1fr"><label>Email<input id="em" type="email" autocomplete="username"></label><label>Password<input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></label></div><div class="tools"><button class="b p" onclick="login()">Masuk</button><span id="le" class="er"></span></div></div></div>
+<main id="v"></main><div id="m"><div id="mc"></div></div><div id="t"></div>
+<script>
+const KAT={Warehouse:['WH',5],Fuel:['FL',5],Receiving:['RCV',7],Issuing:['ISS',5],Inventory:['INV',7],Maintenance:['MNT',5],Reporting:['RPT',3],Operational:['OPS',5]};
+const KS=Object.keys(KAT),MEDIA=['Fisik & Digital','Digital Only','Fisik Only'],STAT=['Lengkap','Belum Lengkap','Dalam Verifikasi','Hilang / Rusak'];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let docs=[],loans=[],view='dash',q='',fk='',db=null,LO={m:'v',w:7,h:18},rf='',det=true;
+const today=()=>new Date().toISOString().slice(0,10),dd=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
+const addD=(d,n)=>{const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const addY=(d,n)=>{const x=new Date(d);x.setUTCFullYear(x.getUTCFullYear()+n);return x.toISOString().slice(0,10)};
+const sid=s=>String(s).trim().replace(/[^\w.-]/g,'-');
+const fmt=d=>d?d.split('-').reverse().join('/'):'';
+const lok=d=>d.rak?(d.ordner?d.rak+' / '+d.ordner:d.rak):'';
+function toast(s){const t=$('#t');t.textContent=s;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',3500)}
+// ---- data
+const LS='rim_v1';
+function lsave(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({docs,loans}))}catch(e){}}
+async function put(col,o){const a=col==='docs'?docs:loans,i=a.findIndex(x=>x.id===o.id);i<0?a.push(o):a[i]=o;lsave();render();
+ if(db)try{await FB.setDoc(FB.doc(FB.db,col,o.id),o)}catch(e){toast('Gagal menyimpan: '+(e.message||e.code))}}
+async function del(col,id){const k=col==='docs'?'docs':'loans';if(k==='docs')docs=docs.filter(x=>x.id!==id);else loans=loans.filter(x=>x.id!==id);lsave();render();
+ if(db)try{await FB.deleteDoc(FB.doc(FB.db,col,id))}catch(e){toast('Gagal menghapus')}}
+const calc=d=>{const th=KAT[d.kat]?KAT[d.kat][1]:5,due=d.tgl?addY(d.tgl,th):'',sisa=due?dd(due,today()):null;
+ return{th,due,sisa,rs:sisa===null?'':sisa<=0?'Siap Dimusnahkan':sisa<=90?'Mendekati Retensi':'Aktif'}};
+const DD=()=>docs.map(d=>({...d,...calc(d)})).sort((a,b)=>a.id<b.id?-1:1);
+const LL=()=>loans.map(l=>{const dk=docs.find(d=>d.id===l.noReg)||{};const st=l.kembali?'Dikembalikan':today()>l.batas?'Terlambat':'Dipinjam';
+ return{...l,kat:dk.kat||'?',judul:dk.judul||'Tidak ditemukan',st,tlt:Math.max(0,dd(l.kembali||today(),l.batas))}}).sort((a,b)=>a.id<b.id?-1:1);
+const cls=s=>({'Lengkap':'ok','Aktif':'ok','Dikembalikan':'ok','Belum Lengkap':'er','Terlambat':'er','Siap Dimusnahkan':'er','Mendekati Retensi':'wa','Dalam Verifikasi':'wa','Dipinjam':'wa'}[s]||'mu');
+const bdg=s=>s?`<span class="bd ${cls(s)}">${esc(s)}</span>`:'';
+const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')||`<tr><td colspan="${h.length}" class="mu">Belum ada data.</td></tr>`}</table></div>`;
+const kpi=(t,v,s,c='')=>`<div class="kpi ${c}"><small>${t}</small><b>${v}</b><span>${s}</span></div>`;
+// ---- views
+function vDash(){const D=DD(),L=LL(),n=D.length,lg=D.filter(d=>d.status==='Lengkap').length;
+ const rows=KS.map(k=>{const a=D.filter(d=>d.kat===k),l=a.filter(d=>d.status==='Lengkap').length,p=a.length?Math.round(l/a.length*100):0;
+  return`<tr><td>${k}</td><td>${a.length}</td><td>${l}</td><td>${a.length-l}</td><td><div class="bar"><i style="width:${p}%"></i></div>${p}%</td><td>${a.filter(d=>d.rs&&d.rs!=='Aktif').length}</td></tr>`});
+ return`<div class="kpis">${kpi('Total dokumen',n,'Seluruh arsip terdaftar')}${kpi('Kelengkapan',(n?Math.round(lg/n*100):0)+'%','Target KPI: 100%','ok')}${kpi('Belum lengkap',D.filter(d=>d.status==='Belum Lengkap').length,'Perlu tindak lanjut PIC','er')}${kpi('Sedang dipinjam',L.filter(l=>l.st==='Dipinjam').length,'Di luar ruang arsip','wa')}${kpi('Terlambat kembali',L.filter(l=>l.st==='Terlambat').length,'Melewati batas waktu','er')}${kpi('Mendekati / jatuh tempo retensi',D.filter(d=>d.rs&&d.rs!=='Aktif').length,'Evaluasi / pemusnahan','wa')}</div>
+ <h2>Rekap per kategori</h2>${tbl(['Kategori','Total','Lengkap','Belum lengkap','% Kelengkapan','Mendekati / siap retensi'],rows)}`}
+function vReg(){const s=q.toLowerCase(),D=DD().filter(d=>(!fk||d.kat===fk)&&(!s||[d.id,d.judul,d.pic,d.jenis,lok(d)].join(' ').toLowerCase().includes(s)));
+ return`<div class="tools np"><input id="q" placeholder="Cari no. / judul / PIC / lokasi" value="${esc(q)}" oninput="q=this.value;render()"><select onchange="fk=this.value;render()"><option value="">Semua kategori</option>${KS.map(k=>`<option ${fk===k?'selected':''}>${k}</option>`).join('')}</select><button class="b p" onclick="openDoc()">+ Dokumen</button><span class="mu">${D.length} dokumen</span></div>`+
+ tbl(['No. Registrasi','Tanggal','Kategori','Judul','PIC','Lokasi','Kelengkapan','Jatuh tempo','Sisa hari','Retensi',''],D.map(d=>`<tr><td>${esc(d.id)}</td><td>${fmt(d.tgl)}</td><td>${esc(d.kat)}</td><td>${esc(d.judul)}<div class="mu">${esc(d.jenis)}</div></td><td>${esc(d.pic)}</td><td>${esc(lok(d)||d.media)}</td><td>${bdg(d.status)}${d.cat?`<div class="mu">${esc(d.cat)}</div>`:''}</td><td>${fmt(d.due)}</td><td>${d.sisa??''}</td><td>${bdg(d.rs)}</td><td><button class="b" onclick="openDoc('${esc(d.id)}')">Ubah</button></td></tr>`))}
+function vLoan(){const L=LL();return`<div class="tools np"><button class="b p" onclick="openLoan()">+ Peminjaman</button></div>`+
+ tbl(['No. Transaksi','No. Registrasi','Judul','Peminjam','Departemen','Pinjam','Batas kembali','Kembali','Telat (hari)','Status','Keperluan','Paraf',''],L.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.noReg)}</td><td>${esc(l.judul)}</td><td>${esc(l.peminjam)}</td><td>${esc(l.dept)}</td><td>${fmt(l.tglPinjam)}</td><td>${fmt(l.batas)}</td><td>${fmt(l.kembali)}</td><td>${l.tlt||''}</td><td>${bdg(l.st)}</td><td>${esc(l.perlu)}</td><td>${esc(l.paraf)}</td><td class="np">${l.kembali?'':`<button class="b" onclick="ret('${esc(l.id)}')">Kembalikan</button> `}<button class="b d" onclick="del('loans','${esc(l.id)}')">Hapus</button></td></tr>`))}
+function vRet(){const D=DD().filter(d=>d.due).sort((a,b)=>a.sisa-b.sisa),c=s=>D.filter(d=>d.rs===s).length;
+ return`<div class="kpis">${kpi('Dokumen terdaftar',D.length,'')}${kpi('Aktif (&gt;90 hari)',c('Aktif'),'','ok')}${kpi('Mendekati retensi (≤90 hari)',c('Mendekati Retensi'),'Review / evaluasi','wa')}${kpi('Siap dimusnahkan',c('Siap Dimusnahkan'),'Jadwalkan pemusnahan','er')}</div>`+
+ tbl(['No. Registrasi','Kategori','Judul','Tanggal dokumen','Retensi (thn)','Jatuh tempo','Sisa hari','Status','Tindakan'],D.map(d=>`<tr><td>${esc(d.id)}</td><td>${esc(d.kat)}</td><td>${esc(d.judul)}</td><td>${fmt(d.tgl)}</td><td>${d.th}</td><td>${fmt(d.due)}</td><td>${d.sisa}</td><td>${bdg(d.rs)}</td><td>${d.rs==='Siap Dimusnahkan'?'Jadwalkan pemusnahan':d.rs==='Mendekati Retensi'?'Review / evaluasi arsip':'Simpan aktif'}</td></tr>`))}
+function ords(){const m={};DD().filter(d=>d.media!=='Digital Only'&&d.ordner).forEach(d=>{const k=d.rak+'|'+d.ordner;(m[k]=m[k]||{rak:d.rak,ord:d.ordner,ds:[]}).ds.push(d)});
+ return Object.values(m).filter(o=>!rf||o.rak===rf).sort((a,b)=>(a.rak+a.ord).localeCompare(b.rak+b.ord,undefined,{numeric:true}))}
+const raks=()=>[...new Set(docs.filter(d=>d.media!=='Digital Only'&&d.ordner).map(d=>d.rak))].sort();
+const rsel=()=>`<select onchange="rf=this.value;render()"><option value="">Semua rak</option>${raks().map(r=>`<option ${rf===r?'selected':''}>${esc(r)}</option>`).join('')}</select>`;
+const col=k=>`hsl(${Math.max(0,KS.indexOf(k))*45},60%,38%)`;
+const yrs=ds=>{const y=ds.map(d=>(d.tgl||'').slice(0,4)).filter(Boolean).sort();return y.length?(y[0]===y[y.length-1]?y[0]:y[0]+'–'+y[y.length-1]):''};
+function vLabel(){const O=ords();
+ return`<div class="tools np">${rsel()}<select onchange="LO.m=this.value;render()"><option value="v" ${LO.m==='v'?'selected':''}>Punggung ordner (teks tegak)</option><option value="f" ${LO.m==='f'?'selected':''}>Datar (landscape)</option></select>
+ Lebar <input type="number" step="0.5" min="3" style="width:70px" value="${LO.w}" onchange="LO.w=+this.value||7;render()"> Tinggi <input type="number" step="0.5" min="3" style="width:70px" value="${LO.h}" onchange="LO.h=+this.value||18;render()"> cm <button class="b p" onclick="window.print()">Cetak</button></div>
+ <div class="hint np">${O.length} label dari data lokasi ordner di Register. Atur ukuran, lalu klik Cetak (kertas A4, skala 100%).</div>
+ <div class="labels">${O.map(o=>{const k=o.ds[0].kat,mx=Math.max(...o.ds.map(d=>d.th));return`<div class="lbl ${LO.m}" style="--w:${LO.w}cm;--h:${LO.h}cm;--c:${col(k)}"><div class="band">${esc(k)}</div><div class="mid"><div class="big">${esc(o.ord.replace(/^Ordner\s*/i,''))}</div><div class="rk">${esc(o.rak)}</div></div><div class="ft">${yrs(o.ds)}<br>${o.ds.length} dokumen · retensi ${mx} th</div></div>`}).join('')||'<span class="mu">Belum ada ordner. Isi kolom Rak dan Ordner pada Register Dokumen.</span>'}</div>`}
+function vRak(){const O=ords(),g={};O.forEach(o=>(g[o.rak]=g[o.rak]||[]).push(o));
+ return`<div class="tools np">${rsel()}<label><input type="checkbox" ${det?'checked':''} onchange="det=this.checked;render()"> Sertakan daftar dokumen</label> <button class="b p" onclick="window.print()">Cetak</button></div>
+ <div class="hint np">Satu rak = satu halaman saat dicetak.</div>`+
+ (Object.keys(g).map(r=>`<section class="rs"><h2>${esc(r)}</h2>${g[r].map(o=>`<h3>${esc(o.ord)} · ${esc(o.ds[0].kat)} · ${o.ds.length} dokumen · ${yrs(o.ds)}</h3>${det?tbl(['No. Registrasi','Judul','Tanggal','Status'],o.ds.map(d=>`<tr><td>${esc(d.id)}</td><td>${esc(d.judul)}</td><td>${fmt(d.tgl)}</td><td>${esc(d.status)}</td></tr>`)):''}`).join('')}</section>`).join('')||'<span class="mu">Belum ada data rak.</span>')}
+function render(){const f=document.activeElement,hf=f&&f.id==='q',p=hf?f.selectionStart:0;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ $('#v').innerHTML=({dash:vDash,reg:vReg,loan:vLoan,ret:vRet,label:vLabel,rak:vRak})[view]();
+ if(hf){const e=$('#q');if(e){e.focus();e.setSelectionRange(p,p)}}}
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
+// ---- forms
+const openM=h=>{$('#mc').innerHTML=h;$('#m').style.display='flex'},closeM=()=>$('#m').style.display='none';
+const F=(l,h,w)=>`<label class="${w?'w':''}">${l}${h}</label>`,V=id=>$('#'+id).value.trim();
+const opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+function openDoc(id){const d=docs.find(x=>x.id===id)||{tgl:today(),kat:KS[0],media:MEDIA[0],status:STAT[0]},nw=!id;
+ openM(`<h2>${nw?'Dokumen baru':'Ubah '+esc(id)}</h2><div class="g">${F('Tanggal dokumen',`<input type="date" id="f1" value="${d.tgl}">`)}${F('Kategori',`<select id="f2">${opt(KS,d.kat)}</select>`)}
+ ${F('Jenis dokumen',`<input id="f3" value="${esc(d.jenis)}">`)}${F('No. referensi eksternal',`<input id="f4" value="${esc(d.ref)}">`)}${F('Judul / perihal',`<input id="f5" value="${esc(d.judul)}">`,1)}
+ ${F('PIC / pembuat',`<input id="f6" value="${esc(d.pic)}">`)}${F('Media arsip',`<select id="f7">${opt(MEDIA,d.media)}</select>`)}
+ ${F('Rak',`<input id="f8" list="lr" placeholder="Rak A-01" value="${esc(d.rak)}">`)}${F('Ordner',`<input id="f9" list="lo" placeholder="Ordner WH-01" value="${esc(d.ordner)}">`)}
+ ${F('Path folder digital',`<input id="f10" value="${esc(d.path)}">`,1)}${F('Status kelengkapan',`<select id="f11">${opt(STAT,d.status)}</select>`)}${F('Catatan kekurangan',`<input id="f12" value="${esc(d.cat)}">`)}</div>
+ <datalist id="lr">${raks().map(r=>`<option>${esc(r)}`).join('')}</datalist><datalist id="lo">${[...new Set(docs.map(x=>x.ordner).filter(Boolean))].map(r=>`<option>${esc(r)}`).join('')}</datalist>
+ <div class="tools"><button class="b p" onclick="saveDoc(${nw?"''":"'"+esc(id)+"'"})">Simpan</button><button class="b" onclick="closeM()">Batal</button>${nw?'':`<button class="b d" onclick="if(this.dataset.s){del('docs','${esc(id)}');closeM()}else{this.dataset.s=1;this.textContent='Klik lagi untuk hapus'}">Hapus</button>`}</div>`)}
+function saveDoc(id){const tgl=V('f1'),kat=V('f2'),judul=V('f5');if(!tgl||!judul)return toast('Tanggal dan judul wajib diisi');
+ if(!id){const mx=Math.max(0,...docs.map(d=>+(d.id.match(/(\d+)$/)||[])[1]||0));id=`RIM-${KAT[kat][0]}-${tgl.slice(0,4)}-${String(mx+1).padStart(4,'0')}`}
+ put('docs',{id,tgl,kat,jenis:V('f3'),ref:V('f4'),judul,pic:V('f6'),media:V('f7'),rak:V('f8'),ordner:V('f9'),path:V('f10'),status:V('f11'),cat:V('f12')});closeM()}
+function openLoan(){openM(`<h2>Peminjaman baru</h2><div class="g">${F('Dokumen',`<select id="l1">${DD().map(d=>`<option value="${esc(d.id)}">${esc(d.id)} — ${esc(d.judul)}</option>`).join('')}</select>`,1)}
+ ${F('Nama peminjam',`<input id="l2">`)}${F('Departemen',`<input id="l3">`)}${F('Tanggal pinjam',`<input type="date" id="l4" value="${today()}">`)}${F('Batas kembali',`<input type="date" id="l5" value="${addD(today(),7)}">`)}${F('Keperluan',`<input id="l6">`,1)}${F('Paraf / verifikasi admin',`<input id="l7">`,1)}</div>
+ <div class="tools"><button class="b p" onclick="saveLoan()">Simpan</button><button class="b" onclick="closeM()">Batal</button></div>`)}
+function saveLoan(){if(!V('l1')||!V('l2'))return toast('Dokumen dan peminjam wajib diisi');const y=V('l4').slice(0,4),mx=Math.max(0,...loans.map(l=>+(l.id.match(/(\d+)$/)||[])[1]||0));
+ put('loans',{id:`BRW-${y}-${String(mx+1).padStart(3,'0')}`,noReg:V('l1'),peminjam:V('l2'),dept:V('l3'),tglPinjam:V('l4'),batas:V('l5'),kembali:'',perlu:V('l6'),paraf:V('l7')});closeM()}
+function ret(id){const l=loans.find(x=>x.id===id);if(l)put('loans',{...l,kembali:today()})}
+// ---- impor / ekspor
+const xd=v=>typeof v==='number'?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):v instanceof Date?v.toISOString().slice(0,10):String(v||'').slice(0,10);
+async function imp(inp){const f=inp.files[0];inp.value='';if(!f)return;if(!window.XLSX)return toast('Library Excel gagal dimuat');
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,range:4,defval:''}):[];let a=0,b=0;
+ for(const r of R('Register Dokumen')){if(!r[1])continue;const[rak,...o]=String(r[9]).split('/');
+  await put('docs',{id:sid(r[1]),tgl:xd(r[2]),kat:String(r[3]),jenis:String(r[4]),judul:String(r[5]),ref:String(r[6]),pic:String(r[7]),media:String(r[8]),rak:rak.trim(),ordner:o.join('/').trim(),path:String(r[10]),status:String(r[11]),cat:String(r[12]).replace(/^-$/,'')});a++}
+ for(const r of R('Peminjaman')){if(!r[0]||!r[1])continue;await put('loans',{id:sid(r[0]),noReg:sid(r[1]),peminjam:String(r[4]),dept:String(r[5]),tglPinjam:xd(r[6]),batas:xd(r[7]),kembali:xd(r[8]),perlu:String(r[11]),paraf:String(r[12])});b++}
+ toast(`Impor selesai: ${a} dokumen, ${b} peminjaman`)}catch(e){toast('Gagal membaca file Excel')}}
+async function exp(){if(!window.XLSX)return toast('Library Excel gagal dimuat'); const wb=XLSX.utils.book_new(),D=DD(),L=LL();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['REGISTER DOKUMEN'],[],[],['No.','No. Registrasi Dokumen','Tanggal Dokumen','Kategori','Jenis Dokumen','Judul / Perihal','No. Referensi Eksternal','PIC','Media Arsip','Lokasi Fisik (Rak/Ordner)','Link / Path Digital','Status Kelengkapan','Catatan Kekurangan','Masa Retensi (Thn)','Jatuh Tempo Retensi','Sisa Hari','Status Retensi'],...D.map((d,i)=>[i+1,d.id,d.tgl,d.kat,d.jenis,d.judul,d.ref,d.pic,d.media,lok(d),d.path,d.status,d.cat||'-',d.th,d.due,d.sisa,d.rs])]),'Register Dokumen');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['PEMINJAMAN'],[],[],['No. Transaksi','No. Registrasi','Kategori','Judul','Peminjam','Departemen','Tanggal Pinjam','Batas Kembali','Tanggal Dikembalikan','Keterlambatan (Hari)','Status','Keperluan','Paraf'],...L.map(l=>[l.id,l.noReg,l.kat,l.judul,l.peminjam,l.dept,l.tglPinjam,l.batas,l.kembali,l.tlt,l.st,l.perlu,l.paraf])]),'Peminjaman');
+ XLSX.writeFile(wb,`Monitoring_RIM_${today()}.xlsx`)}
+// ---- start
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){docs=s.docs||[];loans=s.loans||[]}}catch(e){}
+render();
+let unsub=[];
+window.fbInit=()=>{const F=window.FB;
+ if(!F||!F.db){$('#v').insertAdjacentHTML('beforebegin','<div class="hint np" style="margin:8px 16px">Mode lokal: data hanya tersimpan di browser ini. Isi firebaseConfig di index.html untuk database bersama.</div>');return}
+ db=F.db;docs=[];loans=[];render();
+ F.onAuthStateChanged(F.auth,u=>{unsub.forEach(f=>f());unsub=[];
+  if(!u){$('#lg').style.display='flex';$('#lo').hidden=true;$('#who').textContent='';docs=[];loans=[];render();return}
+  $('#lg').style.display='none';$('#lo').hidden=false;$('#who').textContent=u.email;
+  [['docs',x=>docs=x],['loans',x=>loans=x]].forEach(([c,set])=>unsub.push(F.onSnapshot(F.collection(F.db,c),s=>{set(s.docs.map(x=>x.data()));render()},e=>toast('Database: '+(e.code||e.message)))))})};
+async function login(){$('#le').textContent='';try{await FB.signInWithEmailAndPassword(FB.auth,V('em'),$('#pw').value)}catch(e){$('#le').textContent='Email atau password salah'}}
+const logout=()=>FB.signOut(FB.auth);
+</script><script type="module">
+// ====== ISI KONFIGURASI FIREBASE ANDA DI SINI (Project settings > Your apps > Web app) ======
+const cfg={apiKey:"ISI_API_KEY",authDomain:"ISI_PROJECT_ID.firebaseapp.com",projectId:"ISI_PROJECT_ID",storageBucket:"ISI_PROJECT_ID.appspot.com",messagingSenderId:"ISI",appId:"ISI_APP_ID"};
+// ============================================================================================
+try{if(cfg.apiKey.startsWith("ISI_"))throw 0;
+ const b='https://www.gstatic.com/firebasejs/10.14.1/';
+ const[A,S,U]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-firestore.js'),import(b+'firebase-auth.js')]);
+ const app=A.initializeApp(cfg);
+ window.FB={db:S.getFirestore(app),auth:U.getAuth(app),doc:S.doc,collection:S.collection,setDoc:S.setDoc,deleteDoc:S.deleteDoc,onSnapshot:S.onSnapshot,onAuthStateChanged:U.onAuthStateChanged,signInWithEmailAndPassword:U.signInWithEmailAndPassword,signOut:U.signOut};
+}catch(e){window.FB=null;if(e)console.error(e)}
+window.fbInit();
+</script>
+</body></html>
