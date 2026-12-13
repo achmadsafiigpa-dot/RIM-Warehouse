@@ -8,7 +8,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1a2029;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2c3542;--ac:#6aa3f5;--ok:#4cc38a;--wa:#e0b252;--er:#f07b6e;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#12161c;--card:#1a2029;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2c3542;--ac:#6aa3f5;--ok:#4cc38a;--wa:#e0b252;--er:#f07b6e;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
 h1{font-size:17px;margin:0}h2{font-size:15px;margin:16px 0 8px}h3{font-size:13px;margin:12px 0 4px}
 nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px}
@@ -148,7 +148,7 @@ try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){docs=s.docs||[];l
 render();
 let unsub=[];
 window.fbInit=()=>{const F=window.FB;
- if(!F||!F.db){$('#v').insertAdjacentHTML('beforebegin','<div class="hint np" style="margin:8px 16px">Mode lokal: data hanya tersimpan di browser ini. Isi firebaseConfig di index.html untuk database bersama.</div>');return}
+ if(!F||!F.db){$('#v').insertAdjacentHTML('beforebegin','<div class="hint np" style="margin:8px 16px">Mode lokal: data hanya tersimpan di browser ini. '+(window.fbErr?'Firebase gagal dimuat: '+esc(window.fbErr):'Isi firebaseConfig di index.html untuk database bersama.')+'</div>');return}
  db=F.db;docs=[];loans=[];render();
  F.onAuthStateChanged(F.auth,u=>{unsub.forEach(f=>f());unsub=[];
   if(!u){$('#lg').style.display='flex';$('#lo').hidden=true;$('#who').textContent='';docs=[];loans=[];render();return}
@@ -165,7 +165,7 @@ try{if(cfg.apiKey.startsWith("ISI_"))throw 0;
  const[A,S,U]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-firestore.js'),import(b+'firebase-auth.js')]);
  const app=A.initializeApp(cfg);
  window.FB={db:S.getFirestore(app),auth:U.getAuth(app),doc:S.doc,collection:S.collection,setDoc:S.setDoc,deleteDoc:S.deleteDoc,onSnapshot:S.onSnapshot,onAuthStateChanged:U.onAuthStateChanged,signInWithEmailAndPassword:U.signInWithEmailAndPassword,signOut:U.signOut};
-}catch(e){window.FB=null;if(e)console.error(e)}
+}catch(e){window.FB=null;window.fbErr=e?String(e.message||e):'';if(e)console.error(e)}
 window.fbInit();
 </script>
 </body></html>
