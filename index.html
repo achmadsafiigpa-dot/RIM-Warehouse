@@ -154,7 +154,7 @@ window.fbInit=()=>{const F=window.FB;
   if(!u){$('#lg').style.display='flex';$('#lo').hidden=true;$('#who').textContent='';docs=[];loans=[];render();return}
   $('#lg').style.display='none';$('#lo').hidden=false;$('#who').textContent=u.email;
   [['docs',x=>docs=x],['loans',x=>loans=x]].forEach(([c,set])=>unsub.push(F.onSnapshot(F.collection(F.db,c),s=>{set(s.docs.map(x=>x.data()));render()},e=>toast('Database: '+(e.code||e.message)))))})};
-async function login(){$('#le').textContent='';try{await FB.signInWithEmailAndPassword(FB.auth,V('em'),$('#pw').value)}catch(e){$('#le').textContent='Email atau password salah'}}
+async function login(){$('#le').textContent='';try{await FB.signInWithEmailAndPassword(FB.auth,V('em'),$('#pw').value)}catch(e){const c=e.code||'';$('#le').textContent=({'auth/invalid-credential':'Email atau password salah, atau akun belum ada di Authentication','auth/invalid-email':'Format email salah','auth/operation-not-allowed':'Metode Email/Password belum diaktifkan di Authentication','auth/unauthorized-domain':'Domain situs ini belum ada di Authorized domains','auth/network-request-failed':'Koneksi gagal','auth/too-many-requests':'Terlalu banyak percobaan, coba lagi nanti'})[c]||('Gagal masuk: '+(c||e.message))}}
 const logout=()=>FB.signOut(FB.auth);
 </script><script type="module">
 // ====== ISI KONFIGURASI FIREBASE ANDA DI SINI (Project settings > Your apps > Web app) ======
